@@ -39,8 +39,8 @@ try {
     Push-Location -LiteralPath $phpHome
     try {
         $phpOptions = @('-n', '-d', 'extension_dir=ext', '-d', 'extension=pdo_sqlite', '-d', 'extension=mbstring')
-        & $phpExe @phpOptions -r 'exit(extension_loaded("pdo_sqlite") && extension_loaded("mbstring") ? 0 : 1);'
-        if ($LASTEXITCODE -ne 0) {
+        $modules = & $phpExe @phpOptions -m
+        if ($LASTEXITCODE -ne 0 -or $modules -notcontains 'pdo_sqlite' -or $modules -notcontains 'mbstring') {
             throw 'PHP could not start or load its extensions. Check Visual C++ Redistributable x64 (see README).'
         }
         Write-Host "Open http://localhost:$Port in your browser. Stop with Ctrl+C."

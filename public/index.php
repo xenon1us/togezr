@@ -1,0 +1,159 @@
+<?php
+declare(strict_types=1);
+
+use Sbor\Auth;
+use Sbor\Friends;
+use Sbor\Invitations;
+use Sbor\Lobbies;
+use Sbor\RuleViolation;
+use function Sbor\{beginSession, checkCsrf, field, flash, positiveId, redirect, render};
+
+require __DIR__ . '/../src/Http.php';
+
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header("Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+
+try {
+    require __DIR__ . '/../src/bootstrap.php';
+    require __DIR__ . '/../src/Auth.php';
+    require __DIR__ . '/../src/Friends.php';
+    require __DIR__ . '/../src/Lobbies.php';
+    require __DIR__ . '/../src/Invitations.php';
+
+    beginSession();
+    $auth = new Auth($database);
+    $user = $auth->currentUser();
+    $method = $_SERVER['REQUEST_METHOD'];
+    $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
+
+    if ($method === 'POST') {
+        checkCsrf();
+    }
+    if ($path === '/login') {
+        if ($user !== null) {
+            redirect('/friends');
+        }
+        if ($method === 'POST') {
+            if ($auth->login(field($_POST, 'username'), field($_POST, 'password'))) {
+                redirect('/friends');
+            }
+            flash('Проверьте имя пользователя и пароль.', 'error');
+            redirect('/login');
+        }
+        render('login', ['title' => 'Вход', 'user' => null]);
+        return;
+    }
+    if ($user === null) {
+        redirect('/login');
+    }
+
+    $id = (int) $user['id'];
+    $friends = new Friends($database);
+    $lobbies = new Lobbies($database);
+    $invites = new Invitations($database);
+
+    if ($method === 'GET') {
+        if ($path === '/') {
+            redirect('/friends');
+        }
+        if ($path === '/friends') {
+            $search = substr(trim(field($_GET, 'q')), 0, 40);
+            render('friends', ['title' => 'Друзья', 'user' => $user, 'search' => $search] + $friends->page($id, $search));
+            return;
+        }
+        if ($path === '/lobbies') {
+            render('lobbies', ['title' => 'Мои лобби', 'user' => $user, 'lobbies' => $lobbies->forMember($id)]);
+            return;
+        }
+        if ($path === '/lobby') {
+            $lobbyId = filter_var(field($_GET, 'id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            $lobby = $lobbyId === false ? null : $lobbies->details($id, $lobbyId);
+            if ($lobby !== null) {
+                $eligible = $lobby['is_owner'] && $lobby['closed_at'] === null
+                    ? $invites->eligibleFriends($id, (int) $lobby['id'])
+                    : [];
+                render('lobby', ['title' => $lobby['name'], 'user' => $user, 'lobby' => $lobby, 'eligible' => $eligible]);
+                return;
+            }
+        }
+        if ($path === '/invitations') {
+            render('invitations', ['title' => 'Приглашения', 'user' => $user, 'invitations' => $invites->inbox($id)]);
+            return;
+        }
+    }
+
+    if ($method === 'POST') {
+        $returnTo = '/friends';
+        try {
+            switch ($path) {
+                case '/logout':
+                    $auth->logout();
+                    redirect('/login');
+                case '/friends/send':
+                    $friends->send($id, positiveId($_POST, 'person'));
+                    flash('Заявка отправлена.');
+                    break;
+                case '/friends/accept':
+                case '/friends/decline':
+                    $accept = $path === '/friends/accept';
+                    $friends->respond($id, positiveId($_POST, 'person'), $accept);
+                    flash($accept ? 'Заявка принята.' : 'Заявка отклонена.');
+                    break;
+                case '/friends/remove':
+                    $friends->remove($id, positiveId($_POST, 'person'));
+                    flash('Пользователь удалён из списка друзей.');
+                    break;
+                case '/lobbies/create':
+                    $returnTo = '/lobbies';
+                    $lobbyId = $lobbies->create($id, field($_POST, 'name'), positiveId($_POST, 'capacity'));
+                    $returnTo = '/lobby?id=' . $lobbyId;
+                    flash('Лобби создано.');
+                    break;
+                case '/lobbies/close':
+                    $returnTo = '/lobbies';
+                    $lobbyId = positiveId($_POST, 'lobby');
+                    $returnTo = '/lobby?id=' . $lobbyId;
+                    $lobbies->close($id, $lobbyId);
+                    flash('Лобби закрыто.');
+                    break;
+                case '/lobbies/leave':
+                    $returnTo = '/lobbies';
+                    $lobbies->leave($id, positiveId($_POST, 'lobby'));
+                    flash('Вы вышли из лобби.');
+                    break;
+                case '/invitations/send':
+                    $returnTo = '/lobbies';
+                    $lobbyId = positiveId($_POST, 'lobby');
+                    $returnTo = '/lobby?id=' . $lobbyId;
+                    $invites->send($id, $lobbyId, positiveId($_POST, 'person'));
+                    flash('Приглашение отправлено.');
+                    break;
+                case '/invitations/accept':
+                case '/invitations/decline':
+                    $returnTo = '/invitations';
+                    $accept = $path === '/invitations/accept';
+                    $lobbyId = $invites->respond($id, positiveId($_POST, 'invitation'), $accept);
+                    if ($accept) {
+                        $returnTo = '/lobby?id=' . $lobbyId;
+                    }
+                    flash($accept ? 'Вы присоединились к лобби.' : 'Приглашение отклонено.');
+                    break;
+                default:
+                    render('not-found', ['title' => 'Страница не найдена', 'user' => $user], 404);
+                    return;
+            }
+        } catch (RuleViolation $error) {
+            flash($error->getMessage(), 'error');
+        }
+        redirect($returnTo);
+    }
+
+    render('not-found', ['title' => 'Страница не найдена', 'user' => $user], 404);
+} catch (Throwable $error) {
+    error_log((string) $error);
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Не удалось обработать запрос. Проверьте журнал в окне сервера.';
+}

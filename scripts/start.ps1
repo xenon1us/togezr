@@ -38,7 +38,7 @@ try {
     $router = Join-Path $public 'router.php'
     Push-Location -LiteralPath $phpHome
     try {
-        $phpOptions = @('-n', '-d', 'extension_dir=ext', '-d', 'extension=pdo_sqlite', '-d', 'extension=mbstring')
+        $phpOptions = @('-n', '-d', 'extension_dir=ext', '-d', 'extension=pdo_sqlite', '-d', 'extension=mbstring', '-d', 'opcache.enable=0', '-d', 'opcache.enable_cli=0')
         $modules = & $phpExe @phpOptions -m
         if ($LASTEXITCODE -ne 0 -or $modules -notcontains 'pdo_sqlite' -or $modules -notcontains 'mbstring') {
             throw 'PHP could not start or load its extensions. Check Visual C++ Redistributable x64 (see README).'

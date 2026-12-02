@@ -10,6 +10,8 @@
 
 Если PHP не запускается из-за системных библиотек, установите [Microsoft Visual C++ Redistributable x64](https://aka.ms/vc14/vc_redist.x64.exe) и запустите `start.bat` снова. Если порт 8080 занят, в командной строке из папки проекта выполните `start.bat -Port 8081` и откройте `http://localhost:8081`.
 
+Если сеть блокирует автоматическую загрузку, скачайте [официальный ZIP PHP 8.5.13 для Windows x64](https://downloads.php.net/~windows/releases/archives/php-8.5.13-nts-Win32-vs17-x64.zip), положите его без распаковки в папку `.runtime` рядом с `start.bat` и запустите скрипт повторно. Папка создаётся при первой попытке запуска.
+
 ## Ручной запуск с установленным PHP
 
 На Windows, macOS или Linux можно использовать PHP 8.2+ с расширениями `pdo_sqlite` и `mbstring`. Из корня проекта выполните:

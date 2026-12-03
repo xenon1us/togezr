@@ -74,4 +74,16 @@ final class Friends
         }
     }
 
+    public function respond(int $user, int $other, bool $accept): void
+    {
+        $statement = $this->query(
+            "UPDATE friendships SET status = ? WHERE low_user_id = ? AND high_user_id = ?
+             AND requested_by = ? AND status = 'pending'",
+            [$accept ? 'accepted' : 'declined', min($user, $other), max($user, $other), $other]
+        );
+        if ($statement->rowCount() !== 1) {
+            throw new RuleViolation('Входящая заявка недоступна.');
+        }
+    }
+
 }

@@ -74,10 +74,10 @@ try {
             $lobbyId = filter_var(field($_GET, 'id'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
             $lobby = $lobbyId === false ? null : $lobbies->details($id, $lobbyId);
             if ($lobby !== null) {
-                $eligible = $lobby['is_owner'] && $lobby['closed_at'] === null
-                    ? $invites->eligibleFriends($id, (int) $lobby['id'])
+                $inviteOptions = $lobby['is_owner'] && $lobby['closed_at'] === null
+                    ? $invites->inviteOptions($id, (int) $lobby['id'])
                     : [];
-                $renderPage('lobby', ['title' => $lobby['name'], 'lobby' => $lobby, 'eligible' => $eligible]);
+                $renderPage('lobby', ['title' => $lobby['name'], 'lobby' => $lobby, 'inviteOptions' => $inviteOptions]);
                 return;
             }
         }

@@ -38,4 +38,9 @@ final class Auth
         return true;
     }
 
+    public function logout(): void
+    {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
 }

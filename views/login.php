@@ -12,7 +12,7 @@
   </form>
   <details class="demo">
     <summary>Демонстрационные аккаунты</summary>
-    <dl><dt>Игрок</dt><dd><code>player</code> / <code>player-demo</code></dd>
-        <dt>Геймер</dt><dd><code>gamer</code> / <code>gamer-demo</code></dd></dl>
+    <dl><dt>Player</dt><dd><code>player</code> / <code>player-demo</code></dd>
+        <dt>Gamer</dt><dd><code>gamer</code> / <code>gamer-demo</code></dd></dl>
   </details>
 </div>

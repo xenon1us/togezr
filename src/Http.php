@@ -68,6 +68,15 @@ function e(mixed $value): string
 function render(string $view, array $data = [], int $status = 200): void
 {
     http_response_code($status);
+    if (isset($data['liveInvitations']) && ($_SERVER['HTTP_X_TOGEZR_UPDATE'] ?? '') === '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        extract($data, EXTR_SKIP);
+        ob_start();
+        require __DIR__ . '/../views/' . $view . '.php';
+        $fragment = ob_get_clean();
+        echo json_encode(['invitations' => $liveInvitations, 'html' => $fragment], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+        return;
+    }
     header('Content-Type: text/html; charset=utf-8');
     $flash = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);

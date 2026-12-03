@@ -53,6 +53,9 @@ try {
     $friends = new Friends($database);
     $lobbies = new Lobbies($database);
     $invites = new Invitations($database);
+    $renderPage = static function (string $view, array $data = [], int $status = 200) use ($user, $invites, $id): void {
+        render($view, $data + ['user' => $user, 'liveInvitations' => $invites->pendingNotifications($id)], $status);
+    };
 
     if ($method === 'GET') {
         if ($path === '/') {
@@ -60,11 +63,11 @@ try {
         }
         if ($path === '/friends') {
             $search = substr(trim(field($_GET, 'q')), 0, 40);
-            render('friends', ['title' => 'Друзья', 'user' => $user, 'search' => $search] + $friends->page($id, $search));
+            $renderPage('friends', ['title' => 'Друзья', 'search' => $search] + $friends->page($id, $search));
             return;
         }
         if ($path === '/lobbies') {
-            render('lobbies', ['title' => 'Мои лобби', 'user' => $user, 'lobbies' => $lobbies->forMember($id)]);
+            $renderPage('lobbies', ['title' => 'Мои лобби', 'lobbies' => $lobbies->forMember($id)]);
             return;
         }
         if ($path === '/lobby') {
@@ -74,12 +77,12 @@ try {
                 $eligible = $lobby['is_owner'] && $lobby['closed_at'] === null
                     ? $invites->eligibleFriends($id, (int) $lobby['id'])
                     : [];
-                render('lobby', ['title' => $lobby['name'], 'user' => $user, 'lobby' => $lobby, 'eligible' => $eligible]);
+                $renderPage('lobby', ['title' => $lobby['name'], 'lobby' => $lobby, 'eligible' => $eligible]);
                 return;
             }
         }
         if ($path === '/invitations') {
-            render('invitations', ['title' => 'Приглашения', 'user' => $user, 'invitations' => $invites->inbox($id)]);
+            $renderPage('invitations', ['title' => 'Приглашения', 'invitations' => $invites->inbox($id)]);
             return;
         }
     }
@@ -155,7 +158,7 @@ try {
                     flash($accept ? 'Вы присоединились к лобби.' : 'Приглашение отклонено.');
                     break;
                 default:
-                    render('not-found', ['title' => 'Страница не найдена', 'user' => $user], 404);
+                    $renderPage('not-found', ['title' => 'Страница не найдена'], 404);
                     return;
             }
         } catch (RuleViolation $error) {
@@ -164,7 +167,7 @@ try {
         redirect($returnTo);
     }
 
-    render('not-found', ['title' => 'Страница не найдена', 'user' => $user], 404);
+    $renderPage('not-found', ['title' => 'Страница не найдена'], 404);
 } catch (Throwable $error) {
     error_log((string) $error);
     http_response_code(500);

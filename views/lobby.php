@@ -7,10 +7,10 @@ $memberCount = count($lobby['members']);
 <div class="heading">
   <a class="back" href="/lobbies">Мои лобби</a>
   <h1><?= e($lobby['name']) ?></h1>
-  <p class="intro"><?= $open ? 'Приватное лобби' : 'Лобби закрыто' ?> · <?= $memberCount ?> из <?= e($lobby['capacity']) ?> мест</p>
+  <p class="intro" data-live="lobby-summary"><?= $open ? 'Приватное лобби' : 'Лобби закрыто' ?> · <?= $memberCount ?> из <?= e($lobby['capacity']) ?> мест</p>
 </div>
 <div class="columns">
-  <section class="panel" aria-labelledby="members">
+  <section class="panel" aria-labelledby="members" data-live="lobby-members">
     <div class="panel-head"><h2 id="members">Участники</h2><span class="count"><?= $memberCount ?></span></div>
     <?php foreach ($lobby['members'] as $member): ?>
       <div class="row">
@@ -34,8 +34,8 @@ $memberCount = count($lobby['members']);
       </div>
     <?php endforeach; ?>
   </section>
+  <div class="flow" data-live="lobby-management">
   <?php if ($open): ?>
-    <div class="flow">
       <?php if ($lobby['is_owner']): ?>
         <section class="panel" aria-labelledby="invite-people">
           <div class="panel-head"><h2 id="invite-people">Пригласить друзей</h2></div>
@@ -56,6 +56,6 @@ $memberCount = count($lobby['members']);
       <?php else: ?>
         <div class="management"><?php actionButton('/lobbies/leave', ['lobby' => $lobby['id']], 'Покинуть лобби') ?></div>
       <?php endif; ?>
-    </div>
   <?php endif; ?>
+  </div>
 </div>

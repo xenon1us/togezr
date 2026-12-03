@@ -4,7 +4,7 @@ require_once __DIR__ . '/components.php';
 ?>
 <div class="heading"><h1>Друзья</h1></div>
 <div class="columns">
-  <div class="flow">
+  <div class="flow" data-live="contacts">
     <section class="panel" aria-labelledby="friend-list">
       <div class="panel-head"><h2 id="friend-list">Список друзей</h2><span class="count"><?= count($friends) ?></span></div>
       <?php if ($friends === []): ?>
@@ -48,6 +48,7 @@ require_once __DIR__ . '/components.php';
         <button class="button secondary" type="submit">Найти</button>
       </div>
     </form>
+    <div data-live="user-search-results">
     <?php if ($search !== '' && $matches === []): ?><p class="empty">По этому имени никого не нашли.</p><?php endif; ?>
     <?php foreach ($matches as $person): ?>
       <div class="row search-result">
@@ -59,5 +60,6 @@ require_once __DIR__ . '/components.php';
         <?php endif; ?>
       </div>
     <?php endforeach; ?>
+    </div>
   </section>
 </div>

@@ -15,8 +15,9 @@ $active = match ($view) {
   <meta name="color-scheme" content="light">
   <title><?= e($title) ?> · Togezr</title>
   <link rel="stylesheet" href="/assets/app.css">
+  <?php if ($user !== null): ?><script src="/assets/live.js" defer></script><?php endif; ?>
 </head>
-<body class="<?= $user === null ? 'guest' : 'signed-in' ?>">
+<body class="<?= $user === null ? 'guest' : 'signed-in' ?>"<?php if ($user !== null): ?> data-user-id="<?= e($user['id']) ?>"<?php endif; ?>>
 <a class="skip" href="#content">Перейти к содержимому</a>
 <header class="topbar">
   <div class="topbar-inner">
@@ -24,7 +25,13 @@ $active = match ($view) {
     <?php if ($user !== null): ?>
       <nav aria-label="Основная навигация">
         <?php foreach ($navigation as $url => $label): ?>
-          <a href="<?= e($url) ?>"<?= $url === $active ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+          <a href="<?= e($url) ?>"<?= $url === $active ? ' aria-current="page"' : '' ?>>
+            <?= e($label) ?>
+            <?php if ($url === '/invitations'): ?>
+              <?php $pendingCount = count($liveInvitations ?? []); ?>
+              <span class="invite-badge" id="invite-badge" aria-label="Новых приглашений: <?= $pendingCount ?>"<?= $pendingCount === 0 ? ' hidden' : '' ?>><?= $pendingCount ?></span>
+            <?php endif; ?>
+          </a>
         <?php endforeach; ?>
       </nav>
       <div class="account">
@@ -43,5 +50,6 @@ $active = match ($view) {
   <?php endif; ?>
   <?php require __DIR__ . '/' . $view . '.php' ?>
 </main>
+<?php if ($user !== null): ?><div class="toast-stack" id="invite-toasts" aria-live="polite"></div><?php endif; ?>
 </body>
 </html>

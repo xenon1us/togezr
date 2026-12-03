@@ -110,3 +110,14 @@ input::placeholder { color: var(--muted); opacity: 1; }
 @media (hover: none) { .history-delete { opacity: 1; } }
 
 .member-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .55rem .85rem; }
+
+nav a { position: relative; }
+.invite-badge { position: absolute; top: .22rem; right: -.72rem; display: grid; place-items: center; min-width: 1.16rem; height: 1.16rem; padding: 0 .23rem; border-radius: 1em; background: var(--accent); color: #fff; font-size: .73rem; font-weight: 700; line-height: 1; }
+.invite-badge[hidden] { display: none; }
+.toast-stack { position: fixed; z-index: 3; right: 1.25rem; bottom: 1.25rem; display: grid; gap: .65rem; width: min(23rem, calc(100vw - 2.5rem)); max-height: 55vh; overflow: auto; }
+.toast { position: relative; padding: .85rem 2.65rem .85rem 1rem; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: .5rem; background: var(--surface); box-shadow: 0 3px 14px #20232a1a; overflow-wrap: anywhere; }
+.toast strong { display: block; font-size: .95rem; }
+.toast p { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
+.toast a { display: inline-block; margin-top: .35rem; font-size: .9rem; }
+.toast-close { position: absolute; top: .32rem; right: .35rem; width: 2rem; height: 2rem; background: none; color: var(--muted); border: 1px solid transparent; border-radius: .35rem; font-size: 1.2rem; }
+.toast-close:hover { background: var(--soft-accent); color: var(--accent); }

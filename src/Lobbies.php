@@ -49,4 +49,21 @@ final class Lobbies
         return $lobby;
     }
 
+    public function create(int $user, string $title, int $capacity): int
+    {
+        $title = trim($title);
+        if (!mb_check_encoding($title, 'UTF-8') || mb_strlen($title) < 1 || mb_strlen($title) > 60) {
+            throw new RuleViolation('Введите название от 1 до 60 символов.');
+        }
+        if ($capacity < 2 || $capacity > 8) {
+            throw new RuleViolation('Укажите от 2 до 8 мест, включая место владельца.');
+        }
+        return Database::write($this->db, function () use ($user, $title, $capacity): int {
+            $this->query('INSERT INTO lobbies (owner_id, name, capacity) VALUES (?, ?, ?)', [$user, $title, $capacity]);
+            $id = (int) $this->db->lastInsertId();
+            $this->query('INSERT INTO members (lobby_id, user_id) VALUES (?, ?)', [$id, $user]);
+            return $id;
+        });
+    }
+
 }

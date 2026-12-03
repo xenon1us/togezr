@@ -24,7 +24,9 @@ final class Lobbies
             'SELECT l.*, u.display_name AS owner_name,
                  (SELECT count(*) FROM members m WHERE m.lobby_id = l.id) AS member_count
              FROM lobbies l JOIN users u ON u.id = l.owner_id JOIN members m ON m.lobby_id = l.id
-             WHERE m.user_id = ? ORDER BY l.closed_at IS NOT NULL, l.id DESC',
+             WHERE m.user_id = ? AND NOT EXISTS (
+                 SELECT 1 FROM lobby_history_hidden h WHERE h.lobby_id = l.id AND h.user_id = m.user_id
+             ) ORDER BY l.closed_at IS NOT NULL, l.id DESC',
             [$user]
         )->fetchAll();
     }
@@ -78,6 +80,20 @@ final class Lobbies
             }
             $this->query("UPDATE invitations SET status = 'revoked' WHERE lobby_id = ? AND status = 'pending'", [$id]);
         });
+    }
+
+    public function forgetClosed(int $user, int $id): void
+    {
+        $statement = $this->query(
+            'INSERT INTO lobby_history_hidden (lobby_id, user_id)
+             SELECT l.id, m.user_id FROM lobbies l JOIN members m ON m.lobby_id = l.id
+             WHERE l.id = ? AND m.user_id = ? AND l.closed_at IS NOT NULL
+             ON CONFLICT DO NOTHING',
+            [$id, $user]
+        );
+        if ($statement->rowCount() !== 1) {
+            throw new RuleViolation('Эту сессию нельзя удалить из истории.');
+        }
     }
 
     public function leave(int $user, int $id): void

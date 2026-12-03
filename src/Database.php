@@ -50,6 +50,14 @@ final class Database
                 $db->exec('PRAGMA user_version = 2');
             });
         }
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 3) {
+            self::write($db, function () use ($db): void {
+                if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 3) {
+                    $db->exec(file_get_contents(__DIR__ . '/../database/user_lobby_history.sql'));
+                    $db->exec('PRAGMA user_version = 3');
+                }
+            });
+        }
         return $db;
     }
 

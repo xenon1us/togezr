@@ -53,4 +53,25 @@ final class Friends
         return $groups;
     }
 
+    public function send(int $user, int $other): void
+    {
+        if ($user === $other) {
+            throw new RuleViolation('Нельзя отправить заявку самому себе.');
+        }
+        if (!$this->query('SELECT 1 FROM users WHERE id = ?', [$other])->fetchColumn()) {
+            throw new RuleViolation('Пользователь не найден.');
+        }
+
+        $statement = $this->query(
+            "INSERT INTO friendships (low_user_id, high_user_id, requested_by, status)
+             VALUES (?, ?, ?, 'pending')
+             ON CONFLICT (low_user_id, high_user_id) DO UPDATE SET requested_by = excluded.requested_by, status = 'pending'
+             WHERE friendships.status = 'declined'",
+            [min($user, $other), max($user, $other), $user]
+        );
+        if ($statement->rowCount() !== 1) {
+            throw new RuleViolation('Заявка уже существует или вы уже друзья.');
+        }
+    }
+
 }

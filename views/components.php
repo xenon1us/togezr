@@ -16,13 +16,13 @@ function actionButton(string $url, array $fields, string $label, string $style =
     <?php
 }
 
-function personLabel(array $person): void
+function personLabel(array $person, bool $showId = false): void
 {
     ?>
     <div class="person">
       <span class="avatar" aria-hidden="true"><?= e(mb_substr($person['display_name'], 0, 1)) ?></span>
       <div class="row-copy"><strong><?= e($person['display_name']) ?></strong>
-      <span class="muted">@<?= e($person['username']) ?></span></div>
+      <span class="muted">@<?= e($person['username']) ?><?= $showId ? ' · ID ' . e($person['id']) : '' ?></span></div>
     </div>
     <?php
 }

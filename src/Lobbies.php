@@ -43,9 +43,12 @@ final class Lobbies
             return null;
         }
         $lobby['members'] = $this->query(
-            'SELECT u.id, u.username, u.display_name FROM members m JOIN users u ON u.id = m.user_id
+            'SELECT u.id, u.username, u.display_name, f.status AS friend_status, f.requested_by
+             FROM members m JOIN users u ON u.id = m.user_id
+             LEFT JOIN friendships f ON f.low_user_id = min(u.id, CAST(? AS INTEGER))
+                                    AND f.high_user_id = max(u.id, CAST(? AS INTEGER))
              WHERE m.lobby_id = ? ORDER BY u.id != ?, u.username',
-            [$id, $lobby['owner_id']]
+            [$user, $user, $id, $lobby['owner_id']]
         )->fetchAll();
         $lobby['is_owner'] = (int) $lobby['owner_id'] === $user;
         return $lobby;

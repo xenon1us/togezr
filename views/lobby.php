@@ -3,6 +3,7 @@ use function Togezr\{actionButton, e, personLabel};
 require_once __DIR__ . '/components.php';
 $open = $lobby['closed_at'] === null;
 $memberCount = count($lobby['members']);
+$full = $memberCount >= (int) $lobby['capacity'];
 ?>
 <div class="heading">
   <a class="back" href="/lobbies">Мои лобби</a>
@@ -42,18 +43,20 @@ $memberCount = count($lobby['members']);
       <?php if ($lobby['is_owner']): ?>
         <section class="panel" aria-labelledby="invite-people">
           <div class="panel-head"><h2 id="invite-people">Пригласить друзей</h2></div>
-          <?php if ($memberCount >= (int) $lobby['capacity']): ?>
-            <p class="empty">Все места заняты.</p>
-          <?php elseif ($eligible === []): ?>
+          <?php if ($full): ?><p class="empty">Все места заняты.</p><?php endif; ?>
+          <?php if (!$full && $inviteOptions === []): ?>
             <p class="empty">Сейчас нет друзей, которых можно пригласить.</p>
-          <?php else: ?>
-            <?php foreach ($eligible as $person): ?>
+          <?php endif; ?>
+          <?php foreach ($inviteOptions as $person): ?>
               <div class="row">
                 <?php personLabel($person) ?>
-                <?php actionButton('/invitations/send', ['lobby' => $lobby['id'], 'person' => $person['id']], 'Пригласить') ?>
+                <?php if ((int) $person['is_invited'] === 1): ?>
+                  <span class="status">Приглашён</span>
+                <?php elseif (!$full): ?>
+                  <?php actionButton('/invitations/send', ['lobby' => $lobby['id'], 'person' => $person['id']], 'Пригласить') ?>
+                <?php endif; ?>
               </div>
-            <?php endforeach; ?>
-          <?php endif; ?>
+          <?php endforeach; ?>
         </section>
         <div class="management"><?php actionButton('/lobbies/close', ['lobby' => $lobby['id']], 'Закрыть лобби', 'subtle') ?></div>
       <?php else: ?>

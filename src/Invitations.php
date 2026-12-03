@@ -53,17 +53,17 @@ final class Invitations
         }
     }
 
-    public function eligibleFriends(int $owner, int $lobby): array
+    public function inviteOptions(int $owner, int $lobby): array
     {
         return $this->query(
-            "SELECT u.id, u.username, u.display_name
+            "SELECT u.id, u.username, u.display_name,
+                    EXISTS (SELECT 1 FROM invitations i WHERE i.lobby_id = ? AND i.invitee_id = u.id
+                            AND i.status = 'pending' AND i.expires_at > CURRENT_TIMESTAMP) AS is_invited
              FROM friendships f JOIN users u ON u.id = CASE WHEN f.low_user_id = ? THEN f.high_user_id ELSE f.low_user_id END
              WHERE (f.low_user_id = ? OR f.high_user_id = ?) AND f.status = 'accepted'
                AND NOT EXISTS (SELECT 1 FROM members m WHERE m.lobby_id = ? AND m.user_id = u.id)
-               AND NOT EXISTS (SELECT 1 FROM invitations i WHERE i.lobby_id = ? AND i.invitee_id = u.id
-                               AND i.status = 'pending' AND i.expires_at > CURRENT_TIMESTAMP)
              ORDER BY u.username",
-            [$owner, $owner, $owner, $lobby, $lobby]
+            [$lobby, $owner, $owner, $owner, $lobby]
         )->fetchAll();
     }
 
@@ -75,8 +75,8 @@ final class Invitations
                 throw new RuleViolation('Приглашать может только владелец лобби.');
             }
             $this->requireSpace($lobby);
-            $eligible = array_column($this->eligibleFriends($owner, $lobbyId), 'id');
-            if (!in_array($invitee, array_map('intval', $eligible), true)) {
+            $options = array_column($this->inviteOptions($owner, $lobbyId), 'is_invited', 'id');
+            if (!array_key_exists($invitee, $options) || (int) $options[$invitee] === 1) {
                 throw new RuleViolation('Друг уже приглашён, участвует в лобби или недоступен.');
             }
             $this->query(

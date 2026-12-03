@@ -118,6 +118,11 @@ try {
                     $lobbies->close($id, $lobbyId);
                     flash('Лобби закрыто.');
                     break;
+                case '/lobbies/forget':
+                    $returnTo = '/lobbies';
+                    $lobbies->forgetClosed($id, positiveId($_POST, 'lobby'));
+                    flash('Сессия удалена из вашей истории.');
+                    break;
                 case '/lobbies/leave':
                     $returnTo = '/lobbies';
                     $lobbies->leave($id, positiveId($_POST, 'lobby'));
@@ -129,6 +134,11 @@ try {
                     $returnTo = '/lobby?id=' . $lobbyId;
                     $invites->send($id, $lobbyId, positiveId($_POST, 'person'));
                     flash('Приглашение отправлено.');
+                    break;
+                case '/invitations/delete':
+                    $returnTo = '/invitations';
+                    $invites->deleteFromHistory($id, positiveId($_POST, 'invitation'));
+                    flash('Приглашение удалено из истории.');
                     break;
                 case '/invitations/accept':
                 case '/invitations/decline':

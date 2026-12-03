@@ -31,3 +31,17 @@ CREATE TABLE IF NOT EXISTS members (
     joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (lobby_id, user_id)
 );
+
+CREATE TABLE IF NOT EXISTS invitations (
+    id INTEGER PRIMARY KEY,
+    lobby_id INTEGER NOT NULL REFERENCES lobbies(id),
+    invitee_id INTEGER NOT NULL REFERENCES users(id),
+    status TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'declined', 'revoked')),
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TEXT NOT NULL DEFAULT (datetime('now', '+1 day'))
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS one_pending_invite
+ON invitations (lobby_id, invitee_id) WHERE status = 'pending';
+
+CREATE INDEX IF NOT EXISTS invitations_for_user ON invitations (invitee_id, id);

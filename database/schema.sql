@@ -16,3 +16,18 @@ CREATE TABLE IF NOT EXISTS friendships (
     CHECK (low_user_id < high_user_id),
     CHECK (requested_by IN (low_user_id, high_user_id))
 );
+
+CREATE TABLE IF NOT EXISTS lobbies (
+    id INTEGER PRIMARY KEY,
+    owner_id INTEGER NOT NULL REFERENCES users(id),
+    name TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 60),
+    capacity INTEGER NOT NULL CHECK (capacity BETWEEN 2 AND 8),
+    closed_at TEXT DEFAULT NULL
+);
+
+CREATE TABLE IF NOT EXISTS members (
+    lobby_id INTEGER NOT NULL REFERENCES lobbies(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    joined_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (lobby_id, user_id)
+);

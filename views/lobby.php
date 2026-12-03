@@ -30,6 +30,9 @@ $memberCount = count($lobby['members']);
           <?php else: ?>
             <?php actionButton('/friends/send', ['person' => $member['id'], 'from_lobby' => $lobby['id']], 'Добавить в друзья') ?>
           <?php endif; ?>
+          <?php if ($open && $lobby['is_owner'] && (int) $member['id'] !== (int) $user['id']): ?>
+            <?php actionButton('/lobbies/kick', ['lobby' => $lobby['id'], 'member' => $member['id']], 'Исключить', 'subtle', 'Исключить ' . $member['display_name']) ?>
+          <?php endif; ?>
         </div>
       </div>
     <?php endforeach; ?>

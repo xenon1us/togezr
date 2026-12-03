@@ -93,6 +93,10 @@
                 window.location.assign(response.url);
                 return;
             }
+            if (response.status === 404 && window.location.pathname === '/lobby') {
+                window.location.assign('/lobbies');
+                return;
+            }
             if (!response.ok) return;
             const update = await response.json();
             updateInvitations(update.invitations);

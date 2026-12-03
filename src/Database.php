@@ -33,10 +33,21 @@ final class Database
                 }
                 $db->exec(file_get_contents(__DIR__ . '/../database/schema.sql'));
                 $insert = $db->prepare('INSERT OR IGNORE INTO users (username, display_name, password_hash) VALUES (?, ?, ?)');
-                foreach (['alice' => ['Алиса', 'alice-demo'], 'bob' => ['Боб', 'bob-demo']] as $username => [$name, $password]) {
+                foreach (['player' => ['Игрок', 'player-demo'], 'gamer' => ['Геймер', 'gamer-demo']] as $username => [$name, $password]) {
                     $insert->execute([$username, $name, password_hash($password, PASSWORD_DEFAULT)]);
                 }
-                $db->exec('PRAGMA user_version = 1');
+                $db->exec('PRAGMA user_version = 2');
+            });
+        }
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 2) {
+            self::write($db, function () use ($db): void {
+                if ((int) $db->query('PRAGMA user_version')->fetchColumn() >= 2) {
+                    return;
+                }
+                $rename = $db->prepare('UPDATE users SET username = ?, display_name = ?, password_hash = ? WHERE username = ?');
+                $rename->execute(['player', 'Игрок', password_hash('player-demo', PASSWORD_DEFAULT), 'alice']);
+                $rename->execute(['gamer', 'Геймер', password_hash('gamer-demo', PASSWORD_DEFAULT), 'bob']);
+                $db->exec('PRAGMA user_version = 2');
             });
         }
         return $db;

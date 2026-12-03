@@ -12,7 +12,7 @@
   </form>
   <details class="demo">
     <summary>Демонстрационные аккаунты</summary>
-    <dl><dt>Алиса</dt><dd><code>alice</code> / <code>alice-demo</code></dd>
-        <dt>Боб</dt><dd><code>bob</code> / <code>bob-demo</code></dd></dl>
+    <dl><dt>Игрок</dt><dd><code>player</code> / <code>player-demo</code></dd>
+        <dt>Геймер</dt><dd><code>gamer</code> / <code>gamer-demo</code></dd></dl>
   </details>
 </div>

@@ -64,6 +64,28 @@ final class Invitations
         });
     }
 
+    public function respond(int $user, int $id, bool $accept): int
+    {
+        return Database::write($this->db, function () use ($user, $id, $accept): int {
+            $invite = $this->query(
+                "SELECT lobby_id FROM invitations WHERE id = ? AND invitee_id = ?
+                 AND status = 'pending' AND expires_at > CURRENT_TIMESTAMP",
+                [$id, $user]
+            )->fetch();
+            if (!$invite) {
+                throw new RuleViolation('Приглашение больше недоступно.');
+            }
+            $lobbyId = (int) $invite['lobby_id'];
+            if ($accept) {
+                $lobby = $this->openLobby($lobbyId);
+                $this->requireSpace($lobby);
+                $this->query('INSERT INTO members (lobby_id, user_id) VALUES (?, ?)', [$lobbyId, $user]);
+            }
+            $this->query('UPDATE invitations SET status = ? WHERE id = ?', [$accept ? 'accepted' : 'declined', $id]);
+            return $lobbyId;
+        });
+    }
+
     private function openLobby(int $lobbyId): array
     {
         $lobby = $this->query(

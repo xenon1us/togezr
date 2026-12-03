@@ -24,7 +24,19 @@ final class Invitations
             "SELECT i.id, i.lobby_id, l.name, u.display_name AS owner_name, i.expires_at,
                  CASE WHEN i.status = 'pending' AND i.expires_at <= CURRENT_TIMESTAMP THEN 'expired' ELSE i.status END AS status
              FROM invitations i JOIN lobbies l ON l.id = i.lobby_id JOIN users u ON u.id = l.owner_id
-             WHERE i.invitee_id = ? ORDER BY status != 'pending', i.id DESC",
+             WHERE i.invitee_id = ? AND i.hidden_at IS NULL ORDER BY status != 'pending', i.id DESC",
+            [$user]
+        )->fetchAll();
+    }
+
+    public function pendingNotifications(int $user): array
+    {
+        return $this->query(
+            "SELECT i.id, l.name, u.display_name AS sender, l.capacity,
+                    (SELECT count(*) FROM members m WHERE m.lobby_id = l.id) AS member_count
+             FROM invitations i JOIN lobbies l ON l.id = i.lobby_id JOIN users u ON u.id = l.owner_id
+             WHERE i.invitee_id = ? AND i.status = 'pending' AND i.expires_at > CURRENT_TIMESTAMP
+               AND l.closed_at IS NULL ORDER BY i.id",
             [$user]
         )->fetchAll();
     }
@@ -32,8 +44,8 @@ final class Invitations
     public function deleteFromHistory(int $user, int $id): void
     {
         $statement = $this->query(
-            "DELETE FROM invitations WHERE id = ? AND invitee_id = ?
-             AND (status != 'pending' OR expires_at <= CURRENT_TIMESTAMP)",
+            "UPDATE invitations SET hidden_at = CURRENT_TIMESTAMP WHERE id = ? AND invitee_id = ?
+             AND hidden_at IS NULL AND (status != 'pending' OR expires_at <= CURRENT_TIMESTAMP)",
             [$id, $user]
         );
         if ($statement->rowCount() !== 1) {

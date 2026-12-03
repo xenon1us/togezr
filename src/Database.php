@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Sbor;
+namespace Togezr;
 
 use PDO;
 use RuntimeException;
@@ -14,7 +14,12 @@ final class Database
         if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new RuntimeException('Cannot create application data directory.');
         }
-        $db = new PDO('sqlite:' . $dir . '/sbor.sqlite', options: [
+        $dbFile = $dir . '/togezr.sqlite';
+        $previousFile = $dir . '/sbor.sqlite';
+        if (!is_file($dbFile) && is_file($previousFile) && !rename($previousFile, $dbFile)) {
+            throw new RuntimeException('Cannot move the previous SQLite database. Stop the old server first.');
+        }
+        $db = new PDO('sqlite:' . $dbFile, options: [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);

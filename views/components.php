@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Sbor;
+namespace Togezr;
 
 function actionButton(string $url, array $fields, string $label, string $style = 'secondary'): void
 {

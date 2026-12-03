@@ -1,5 +1,5 @@
 <?php
-use function Sbor\{actionButton, e};
+use function Togezr\{actionButton, e};
 require_once __DIR__ . '/components.php';
 
 $labels = ['accepted' => 'Принято', 'declined' => 'Отклонено', 'revoked' => 'Отозвано', 'expired' => 'Истекло'];

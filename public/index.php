@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-use Sbor\Auth;
-use Sbor\Friends;
-use Sbor\Invitations;
-use Sbor\Lobbies;
-use Sbor\RuleViolation;
-use function Sbor\{beginSession, checkCsrf, field, flash, positiveId, redirect, render};
+use Togezr\Auth;
+use Togezr\Friends;
+use Togezr\Invitations;
+use Togezr\Lobbies;
+use Togezr\RuleViolation;
+use function Togezr\{beginSession, checkCsrf, field, flash, positiveId, redirect, render};
 
 require __DIR__ . '/../src/Http.php';
 

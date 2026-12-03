@@ -1,5 +1,5 @@
 <?php
-use function Sbor\{actionButton, e, personLabel};
+use function Togezr\{actionButton, e, personLabel};
 require_once __DIR__ . '/components.php';
 $open = $lobby['closed_at'] === null;
 $memberCount = count($lobby['members']);

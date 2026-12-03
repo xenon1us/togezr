@@ -55,9 +55,24 @@ function checkCsrf(): void
     }
 }
 
+function flash(string $message, string $kind = 'success'): void
+{
+    $_SESSION['flash'] = ['message' => $message, 'kind' => $kind];
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function render(string $view, array $data = [], int $status = 200): void
+{
+    http_response_code($status);
+    header('Content-Type: text/html; charset=utf-8');
+    $flash = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    extract($data, EXTR_SKIP);
+    require __DIR__ . '/../views/layout.php';
 }
 
 function csrfInput(): void

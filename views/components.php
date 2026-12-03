@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Togezr;
 
-function actionButton(string $url, array $fields, string $label, string $style = 'secondary'): void
+function actionButton(string $url, array $fields, string $label, string $style = 'secondary', ?string $ariaLabel = null): void
 {
     ?>
     <form method="post" action="<?= e($url) ?>">
@@ -11,7 +11,7 @@ function actionButton(string $url, array $fields, string $label, string $style =
       <?php foreach ($fields as $name => $value): ?>
         <input type="hidden" name="<?= e($name) ?>" value="<?= e($value) ?>">
       <?php endforeach; ?>
-      <button class="button <?= e($style) ?>" type="submit"><?= e($label) ?></button>
+      <button class="button <?= e($style) ?>" type="submit"<?= $ariaLabel === null ? '' : ' aria-label="' . e($ariaLabel) . '"' ?>><?= e($label) ?></button>
     </form>
     <?php
 }

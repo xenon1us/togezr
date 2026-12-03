@@ -100,3 +100,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
     nav a { font-size: .88rem; }
     .row { flex-wrap: wrap; }
 }
+
+.history-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+.history-link { color: var(--text); text-decoration: none; }
+.history-link:hover strong { text-decoration: underline; }
+.history-delete { min-width: 2.45rem; opacity: 0; color: #aa2929; font-size: 1.4rem; line-height: 1; }
+.history-row:hover .history-delete, .history-delete:focus-visible { opacity: 1; }
+.history-delete:hover, .history-delete:focus-visible { background: #fdf0ef; border-color: #aa2929; }
+@media (hover: none) { .history-delete { opacity: 1; } }

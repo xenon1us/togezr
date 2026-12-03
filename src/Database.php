@@ -58,6 +58,14 @@ final class Database
                 }
             });
         }
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 4) {
+            self::write($db, function () use ($db): void {
+                if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 4) {
+                    $db->exec('ALTER TABLE invitations ADD COLUMN hidden_at TEXT DEFAULT NULL');
+                    $db->exec('PRAGMA user_version = 4');
+                }
+            });
+        }
         return $db;
     }
 

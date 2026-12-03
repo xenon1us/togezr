@@ -29,6 +29,18 @@ final class Invitations
         )->fetchAll();
     }
 
+    public function deleteFromHistory(int $user, int $id): void
+    {
+        $statement = $this->query(
+            "DELETE FROM invitations WHERE id = ? AND invitee_id = ?
+             AND (status != 'pending' OR expires_at <= CURRENT_TIMESTAMP)",
+            [$id, $user]
+        );
+        if ($statement->rowCount() !== 1) {
+            throw new RuleViolation('Это приглашение нельзя удалить из истории.');
+        }
+    }
+
     public function eligibleFriends(int $owner, int $lobby): array
     {
         return $this->query(

@@ -46,7 +46,7 @@
         badge.hidden = pending.length === 0;
         badge.setAttribute('aria-label', 'Новых приглашений: ' + pending.length);
         const active = new Set(pending.map(item => String(item.id)));
-        for (const card of toasts.children) {
+        for (const card of [...toasts.children]) {
             if (!active.has(card.dataset.invitation)) card.remove();
         }
         let changed = false;

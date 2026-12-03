@@ -12,6 +12,20 @@ $phpZip = Join-Path $runtime 'php-8.5.13-nts-Win32-vs17-x64.zip'
 $phpUrl = 'https://downloads.php.net/~windows/releases/archives/php-8.5.13-nts-Win32-vs17-x64.zip'
 $expectedHash = '4AE6C72BC0CA4F6B8F3E9B107874BAE0135699F3AABE6C26A1F6103D040EEA97'
 
+function Get-Sha256([string]$file) {
+    $stream = [IO.File]::OpenRead($file)
+    try {
+        $algorithm = [Security.Cryptography.SHA256]::Create()
+        try {
+            return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '')
+        } finally {
+            $algorithm.Dispose()
+        }
+    } finally {
+        $stream.Dispose()
+    }
+}
+
 try {
     if (-not [Environment]::Is64BitOperatingSystem -or $env:PROCESSOR_ARCHITECTURE -eq 'ARM64') {
         throw 'This launcher requires Windows x64. See the README for manual startup.'
@@ -20,17 +34,30 @@ try {
         -not (Test-Path -LiteralPath (Join-Path $phpHome 'ext\php_pdo_sqlite.dll'))) {
         New-Item -ItemType Directory -Force -Path $runtime | Out-Null
         $cached = (Test-Path -LiteralPath $phpZip) -and
-            ((Get-FileHash -LiteralPath $phpZip -Algorithm SHA256).Hash -eq $expectedHash)
+            ((Get-Sha256 $phpZip) -eq $expectedHash)
         if (-not $cached) {
             Write-Host 'Downloading PHP 8.5.13 from php.net...'
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            $ProgressPreference = 'SilentlyContinue'
-            Invoke-WebRequest -UseBasicParsing -Uri $phpUrl -OutFile $phpZip
+            $client = [Net.WebClient]::new()
+            try {
+                $client.DownloadFile($phpUrl, $phpZip)
+            } catch {
+                throw ('Could not download PHP. Use the Windows ZIP from Releases or see README. ' + $_.Exception.Message)
+            } finally {
+                $client.Dispose()
+            }
+            if ((Get-Sha256 $phpZip) -ne $expectedHash) {
+                throw 'The downloaded PHP ZIP did not match the official SHA-256 checksum.'
+            }
         }
-        if ((Get-FileHash -LiteralPath $phpZip -Algorithm SHA256).Hash -ne $expectedHash) {
-            throw 'The downloaded PHP ZIP did not match the official SHA-256 checksum.'
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $unpacked = Join-Path $runtime ('php-unpack-' + [Guid]::NewGuid().ToString('N'))
+        [IO.Compression.ZipFile]::ExtractToDirectory($phpZip, $unpacked)
+        if (Test-Path -LiteralPath $phpHome) {
+            $previous = Join-Path $runtime ('php-previous-' + [Guid]::NewGuid().ToString('N'))
+            [IO.Directory]::Move($phpHome, $previous)
         }
-        Expand-Archive -LiteralPath $phpZip -DestinationPath $phpHome -Force
+        [IO.Directory]::Move($unpacked, $phpHome)
         Remove-Item -LiteralPath $phpZip
     }
 

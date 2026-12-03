@@ -33,7 +33,7 @@ final class Database
                 }
                 $db->exec(file_get_contents(__DIR__ . '/../database/schema.sql'));
                 $insert = $db->prepare('INSERT OR IGNORE INTO users (username, display_name, password_hash) VALUES (?, ?, ?)');
-                foreach (['player' => ['Игрок', 'player-demo'], 'gamer' => ['Геймер', 'gamer-demo']] as $username => [$name, $password]) {
+                foreach (['player' => ['Player', 'player-demo'], 'gamer' => ['Gamer', 'gamer-demo']] as $username => [$name, $password]) {
                     $insert->execute([$username, $name, password_hash($password, PASSWORD_DEFAULT)]);
                 }
                 $db->exec('PRAGMA user_version = 2');
@@ -45,8 +45,8 @@ final class Database
                     return;
                 }
                 $rename = $db->prepare('UPDATE users SET username = ?, display_name = ?, password_hash = ? WHERE username = ?');
-                $rename->execute(['player', 'Игрок', password_hash('player-demo', PASSWORD_DEFAULT), 'alice']);
-                $rename->execute(['gamer', 'Геймер', password_hash('gamer-demo', PASSWORD_DEFAULT), 'bob']);
+                $rename->execute(['player', 'Player', password_hash('player-demo', PASSWORD_DEFAULT), 'alice']);
+                $rename->execute(['gamer', 'Gamer', password_hash('gamer-demo', PASSWORD_DEFAULT), 'bob']);
                 $db->exec('PRAGMA user_version = 2');
             });
         }
@@ -64,6 +64,16 @@ final class Database
                     $db->exec('ALTER TABLE invitations ADD COLUMN hidden_at TEXT DEFAULT NULL');
                     $db->exec('PRAGMA user_version = 4');
                 }
+            });
+        }
+        if ((int) $db->query('PRAGMA user_version')->fetchColumn() < 5) {
+            self::write($db, function () use ($db): void {
+                if ((int) $db->query('PRAGMA user_version')->fetchColumn() >= 5) {
+                    return;
+                }
+                $db->exec("UPDATE users SET display_name = 'Player' WHERE username = 'player'");
+                $db->exec("UPDATE users SET display_name = 'Gamer' WHERE username = 'gamer'");
+                $db->exec('PRAGMA user_version = 5');
             });
         }
         return $db;

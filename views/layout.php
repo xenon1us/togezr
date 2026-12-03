@@ -1,5 +1,5 @@
 <?php
-use function Sbor\{csrfInput, e};
+use function Togezr\{csrfInput, e};
 
 $navigation = ['/friends' => 'Друзья', '/lobbies' => 'Мои лобби', '/invitations' => 'Приглашения'];
 $active = match ($view) {
@@ -13,14 +13,14 @@ $active = match ($view) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title><?= e($title) ?> · Сбор</title>
+  <title><?= e($title) ?> · Togezr</title>
   <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body class="<?= $user === null ? 'guest' : 'signed-in' ?>">
 <a class="skip" href="#content">Перейти к содержимому</a>
 <header class="topbar">
   <div class="topbar-inner">
-    <a class="brand" href="<?= $user === null ? '/login' : '/friends' ?>">Сбор</a>
+    <a class="brand" href="<?= $user === null ? '/login' : '/friends' ?>">Togezr</a>
     <?php if ($user !== null): ?>
       <nav aria-label="Основная навигация">
         <?php foreach ($navigation as $url => $label): ?>

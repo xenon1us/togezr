@@ -1,5 +1,5 @@
 <?php
-use function Sbor\{csrfInput, e};
+use function Togezr\{csrfInput, e};
 ?>
 <div class="heading"><h1>Мои лобби</h1></div>
 <div class="columns">

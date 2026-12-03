@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Sbor;
+namespace Togezr;
 
 use RuntimeException;
 
@@ -11,7 +11,7 @@ final class RuleViolation extends RuntimeException
 
 function beginSession(): void
 {
-    session_name('sbor_session');
+    session_name('togezr_session');
     session_start([
         'use_strict_mode' => 1,
         'use_only_cookies' => 1,

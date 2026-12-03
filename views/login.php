@@ -1,4 +1,4 @@
-<?php use function Sbor\csrfInput; ?>
+<?php use function Togezr\csrfInput; ?>
 <div class="login-panel">
   <h1>Вход</h1>
   <p class="intro">Войдите, чтобы добавить друзей и собрать лобби.</p>

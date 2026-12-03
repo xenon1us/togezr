@@ -41,8 +41,26 @@ function redirect(string $path): never
     exit;
 }
 
+function csrfToken(): string
+{
+    return $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
+
+function checkCsrf(): void
+{
+    if (!hash_equals(csrfToken(), field($_POST, 'csrf'))) {
+        http_response_code(403);
+        header('Content-Type: text/plain; charset=utf-8');
+        exit('Форма устарела. Обновите страницу и попробуйте снова.');
+    }
+}
+
 function e(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function csrfInput(): void
+{
+    echo '<input type="hidden" name="csrf" value="' . e(csrfToken()) . '">';
+}

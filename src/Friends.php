@@ -86,4 +86,22 @@ final class Friends
         }
     }
 
+    public function remove(int $user, int $other): void
+    {
+        Database::write($this->db, function () use ($user, $other): void {
+            $removed = $this->query(
+                "DELETE FROM friendships WHERE low_user_id = ? AND high_user_id = ? AND status = 'accepted'",
+                [min($user, $other), max($user, $other)]
+            );
+            if ($removed->rowCount() !== 1) {
+                throw new RuleViolation('Пользователя нет в вашем списке друзей.');
+            }
+            $this->query(
+                "UPDATE invitations SET status = 'revoked' WHERE status = 'pending'
+                  AND ((invitee_id = ? AND lobby_id IN (SELECT id FROM lobbies WHERE owner_id = ?))
+                    OR (invitee_id = ? AND lobby_id IN (SELECT id FROM lobbies WHERE owner_id = ?)))",
+                [$user, $other, $other, $user]
+            );
+        });
+    }
 }

@@ -67,6 +67,7 @@ h2 { font-size: 1.05rem; font-weight: 690; letter-spacing: -.012em; }
 .search-fields { display: flex; gap: .5rem; min-width: 0; }
 .search-fields input { min-width: 0; flex: 1; }
 input, select { width: 100%; min-height: 2.7rem; padding: .5rem .65rem; color: var(--text); background: var(--surface); border: 1px solid var(--input-border); border-radius: .38rem; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
 input::placeholder { color: var(--muted); opacity: 1; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 2.45rem; padding: .42rem .75rem; border: 1px solid transparent; border-radius: .38rem; font-size: .9rem; font-weight: 640; text-decoration: none; line-height: 1.3; color: var(--text); background: transparent; }

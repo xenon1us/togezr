@@ -44,7 +44,7 @@ require_once __DIR__ . '/components.php';
     <form method="get" action="/friends" class="stack search-form">
       <label for="q">Имя пользователя</label>
       <div class="search-fields">
-        <input id="q" name="q" type="search" value="<?= e($search) ?>" placeholder="Например, gamer" maxlength="40" required>
+        <input id="q" name="q" type="search" value="<?= e($search) ?>" placeholder="Например, user" maxlength="40" required>
         <button class="button secondary" type="submit">Найти</button>
       </div>
     </form>

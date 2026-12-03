@@ -130,6 +130,13 @@ try {
                     $lobbies->forgetClosed($id, positiveId($_POST, 'lobby'));
                     flash('Сессия удалена из вашей истории.');
                     break;
+                case '/lobbies/kick':
+                    $returnTo = '/lobbies';
+                    $lobbyId = positiveId($_POST, 'lobby');
+                    $returnTo = '/lobby?id=' . $lobbyId;
+                    $lobbies->kick($id, $lobbyId, positiveId($_POST, 'member'));
+                    flash('Участник исключён из лобби.');
+                    break;
                 case '/lobbies/leave':
                     $returnTo = '/lobbies';
                     $lobbies->leave($id, positiveId($_POST, 'lobby'));

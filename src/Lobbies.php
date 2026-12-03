@@ -99,6 +99,19 @@ final class Lobbies
         }
     }
 
+    public function kick(int $owner, int $id, int $member): void
+    {
+        $statement = $this->query(
+            'DELETE FROM members WHERE lobby_id = ? AND user_id = ? AND user_id != ?
+             AND EXISTS (SELECT 1 FROM lobbies l WHERE l.id = members.lobby_id
+                         AND l.owner_id = ? AND l.closed_at IS NULL)',
+            [$id, $member, $owner, $owner]
+        );
+        if ($statement->rowCount() !== 1) {
+            throw new RuleViolation('Исключить участника может только владелец открытого лобби.');
+        }
+    }
+
     public function leave(int $user, int $id): void
     {
         $statement = $this->query(

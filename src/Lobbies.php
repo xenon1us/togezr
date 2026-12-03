@@ -66,4 +66,29 @@ final class Lobbies
         });
     }
 
+    public function close(int $user, int $id): void
+    {
+        Database::write($this->db, function () use ($user, $id): void {
+            $statement = $this->query(
+                'UPDATE lobbies SET closed_at = CURRENT_TIMESTAMP WHERE id = ? AND owner_id = ? AND closed_at IS NULL',
+                [$id, $user]
+            );
+            if ($statement->rowCount() !== 1) {
+                throw new RuleViolation('Закрыть лобби может только его владелец, пока лобби открыто.');
+            }
+            $this->query("UPDATE invitations SET status = 'revoked' WHERE lobby_id = ? AND status = 'pending'", [$id]);
+        });
+    }
+
+    public function leave(int $user, int $id): void
+    {
+        $statement = $this->query(
+            'DELETE FROM members WHERE lobby_id = ? AND user_id = ?
+             AND EXISTS (SELECT 1 FROM lobbies l WHERE l.id = members.lobby_id AND l.owner_id != ? AND l.closed_at IS NULL)',
+            [$id, $user, $user]
+        );
+        if ($statement->rowCount() !== 1) {
+            throw new RuleViolation('Вы не можете покинуть это лобби.');
+        }
+    }
 }

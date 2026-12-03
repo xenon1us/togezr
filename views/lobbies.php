@@ -19,7 +19,7 @@ $closedLobbies = array_filter($lobbies, static fn(array $item): bool => $item['c
     </section>
     <section class="panel" aria-labelledby="lobby-history">
       <div class="panel-head"><h2 id="lobby-history">История сессий</h2><span class="count"><?= count($closedLobbies) ?></span></div>
-      <?php if ($closedLobbies === []): ?><p class="empty">Закрытых сессий пока нет.</p><?php endif; ?>
+      <?php if ($closedLobbies === []): ?><p class="empty">Закрытых лобби пока нет.</p><?php endif; ?>
       <?php foreach ($closedLobbies as $item): ?>
         <div class="row history-row">
           <a class="row-copy history-link" href="/lobby?id=<?= e($item['id']) ?>"><strong><?= e($item['name']) ?></strong><span class="muted">Закрыто</span></a>

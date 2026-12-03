@@ -43,4 +43,44 @@ final class Invitations
         )->fetchAll();
     }
 
+    public function send(int $owner, int $lobbyId, int $invitee): void
+    {
+        Database::write($this->db, function () use ($owner, $lobbyId, $invitee): void {
+            $lobby = $this->openLobby($lobbyId);
+            if ((int) $lobby['owner_id'] !== $owner) {
+                throw new RuleViolation('Приглашать может только владелец лобби.');
+            }
+            $this->requireSpace($lobby);
+            $eligible = array_column($this->eligibleFriends($owner, $lobbyId), 'id');
+            if (!in_array($invitee, array_map('intval', $eligible), true)) {
+                throw new RuleViolation('Друг уже приглашён, участвует в лобби или недоступен.');
+            }
+            $this->query(
+                "UPDATE invitations SET status = 'revoked' WHERE lobby_id = ? AND invitee_id = ?
+                 AND status = 'pending' AND expires_at <= CURRENT_TIMESTAMP",
+                [$lobbyId, $invitee]
+            );
+            $this->query("INSERT INTO invitations (lobby_id, invitee_id, status) VALUES (?, ?, 'pending')", [$lobbyId, $invitee]);
+        });
+    }
+
+    private function openLobby(int $lobbyId): array
+    {
+        $lobby = $this->query(
+            'SELECT l.*, (SELECT count(*) FROM members m WHERE m.lobby_id = l.id) AS member_count
+             FROM lobbies l WHERE l.id = ? AND l.closed_at IS NULL',
+            [$lobbyId]
+        )->fetch();
+        if (!$lobby) {
+            throw new RuleViolation('Открытое лобби не найдено.');
+        }
+        return $lobby;
+    }
+
+    private function requireSpace(array $lobby): void
+    {
+        if ((int) $lobby['member_count'] >= (int) $lobby['capacity']) {
+            throw new RuleViolation('В лобби больше нет свободных мест.');
+        }
+    }
 }

@@ -43,7 +43,7 @@ final class Friends
                 "SELECT u.id, u.username, u.display_name,
                     CASE WHEN f.status = 'declined' THEN NULL ELSE f.status END AS status
                  FROM users u LEFT JOIN friendships f
-                   ON f.low_user_id = min(u.id, ?) AND f.high_user_id = max(u.id, ?)
+                   ON f.low_user_id = min(u.id, CAST(? AS INTEGER)) AND f.high_user_id = max(u.id, CAST(? AS INTEGER))
                  WHERE u.id != ? AND instr(u.username, ?) > 0
                  ORDER BY u.username LIMIT 20",
                 [$user, $user, $user, strtolower($search)]

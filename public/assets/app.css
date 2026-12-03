@@ -108,3 +108,5 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .history-row:hover .history-delete, .history-delete:focus-visible { opacity: 1; }
 .history-delete:hover, .history-delete:focus-visible { background: #fdf0ef; border-color: #aa2929; }
 @media (hover: none) { .history-delete { opacity: 1; } }
+
+.member-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .55rem .85rem; }

@@ -14,8 +14,23 @@ $memberCount = count($lobby['members']);
     <div class="panel-head"><h2 id="members">Участники</h2><span class="count"><?= $memberCount ?></span></div>
     <?php foreach ($lobby['members'] as $member): ?>
       <div class="row">
-        <?php personLabel($member) ?>
-        <?php if ((int) $member['id'] === (int) $lobby['owner_id']): ?><span class="status">Владелец</span><?php endif; ?>
+        <?php personLabel($member, true) ?>
+        <div class="member-actions">
+          <?php if ((int) $member['id'] === (int) $lobby['owner_id']): ?><span class="status">Владелец</span><?php endif; ?>
+          <?php if ((int) $member['id'] === (int) $user['id']): ?>
+            <span class="status">Вы</span>
+          <?php elseif ($member['friend_status'] === 'accepted'): ?>
+            <span class="status">Ваш друг</span>
+          <?php elseif ($member['friend_status'] === 'pending'): ?>
+            <?php if ((int) $member['requested_by'] === (int) $user['id']): ?>
+              <span class="status">Заявка отправлена</span>
+            <?php else: ?>
+              <a class="status" href="/friends">Входящая заявка</a>
+            <?php endif; ?>
+          <?php else: ?>
+            <?php actionButton('/friends/send', ['person' => $member['id'], 'from_lobby' => $lobby['id']], 'Добавить в друзья') ?>
+          <?php endif; ?>
+        </div>
       </div>
     <?php endforeach; ?>
   </section>

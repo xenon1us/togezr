@@ -92,6 +92,10 @@ try {
                     $auth->logout();
                     redirect('/login');
                 case '/friends/send':
+                    $fromLobby = filter_var(field($_POST, 'from_lobby'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+                    if ($fromLobby !== false) {
+                        $returnTo = '/lobby?id=' . $fromLobby;
+                    }
                     $friends->send($id, positiveId($_POST, 'person'));
                     flash('Заявка отправлена.');
                     break;
